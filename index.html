@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="en">
+<!--
+MIT License
+
+Copyright (c) 2026 cobalt-otter
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f8f1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1xvOQIYZ39txSn2uYZiPDyl2t10JMlxSbD/PixYZZT0='; worker-src blob:; img-src data:; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>RosterFern</title>
+<style>:root {
+  --paper: #f7f7ef;
+  --panel: #fffffb;
+  --ink: #19392f;
+  --muted: #566c62;
+  --line: #dce2d8;
+  --green: #135c46;
+  --green-dark: #0d4938;
+  --mint: #dcece1;
+  --alert: #a83616;
+  --peach: #ffede2;
+  --serif: Georgia, 'Iowan Old Style', 'Songti SC', 'Noto Serif CJK SC', serif;
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+h1,
+h2,
+h3,
+p,
+button,
+summary,
+span,
+b,
+strong,
+small {
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+.brand {
+  font-family: var(--serif);
+  font-weight: 600;
+  letter-spacing: -0.033em;
+  line-height: 1.14;
+}
+h1 {
+  font-size: clamp(30px, 3vw, 47px);
+}
+h2 {
+  font-size: 28px;
+}
+h3 {
+  font-size: 16px;
+}
+:lang(zh-CN) :is(h1, h2) {
+  letter-spacing: 0;
+}
+p {
+  margin: 10px 0;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 24px 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+button,
+summary,
+select,
+[type='checkbox'],
+[type='radio'] {
+  cursor: pointer;
+}
+button,
+select,
+input {
+  background: var(--panel);
+  border: 1px solid #cbd5c9;
+  border-radius: 9px;
+  padding: 9px 13px;
+  min-height: 42px;
+  font-weight: 550;
+}
+button,
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  justify-content: center;
+  line-height: 1.35;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+button:not(:disabled):hover,
+summary:hover {
+  background: #eaf1e6;
+  border-color: #b1c6b4;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #157690;
+  outline-offset: 2px;
+}
+input,
+select {
+  font-weight: 450;
+  padding: 8px 10px;
+}
+select {
+  text-overflow: ellipsis;
+  max-width: min(230px, 100%);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--green);
+  flex: none;
+  margin: 0;
+}
+summary {
+  font-weight: 550;
+  color: var(--green);
+  padding: 8px 0;
+  border-radius: 5px;
+}
+.details,
+details {
+  font-size: 14px;
+}
+.row {
+  display: flex;
+}
+.between {
+  justify-content: space-between;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.wide {
+  width: 100%;
+}
+.reverse {
+  flex-direction: row-reverse;
+}
+.muted,
+.meta,
+.stats,
+.foot,
+.coverage {
+  color: var(--muted);
+}
+.small,
+small,
+.foot {
+  font-size: 13px;
+  line-height: 1.45;
+}
+small {
+  display: block;
+  font-weight: 450;
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: -0.24em;
+}
+.tool,
+.ghost,
+.nav,
+.role-name,
+.link,
+.day,
+.lang {
+  background: transparent;
+  border-color: transparent;
+}
+.tool {
+  padding: 6px;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  flex: none;
+  color: var(--muted);
+}
+.link {
+  color: var(--green);
+  padding: 4px 0;
+  font-size: 13px;
+  min-height: 34px;
+}
+.link .icon,
+.role-name .icon {
+  width: 14px;
+  height: 14px;
+}
+.primary,
+.day[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.primary:not(:disabled):hover,
+.day[aria-pressed='true']:hover {
+  background: var(--green-dark);
+}
+.soft {
+  background: #dceacb;
+  border-color: #c5d8b0;
+}
+.soft:not(:disabled):hover {
+  background: #cfe4b5;
+}
+.danger,
+.problem,
+#error,
+.notice {
+  color: var(--alert);
+}
+.notice,
+#error:not(:empty) {
+  padding: 12px;
+  background: var(--peach);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.compact {
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: 14px;
+}
+.shell {
+  width: min(1450px, 92%);
+  margin: 0 auto;
+}
+header {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.bar-top {
+  display: flex;
+  align-items: center;
+  min-height: 74px;
+  gap: clamp(22px, 5vw, 90px);
+}
+.brand {
+  font-size: 27px;
+  letter-spacing: -1.1px;
+  flex: none;
+}
+nav {
+  align-self: stretch;
+  display: flex;
+  gap: 16px;
+}
+.nav {
+  border: none;
+  border-radius: 0;
+  padding: 0 9px;
+  color: var(--muted);
+  position: relative;
+}
+.nav[aria-current] {
+  color: var(--green);
+}
+.nav[aria-current]:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  height: 3px;
+  inset-inline: 0;
+  background: var(--green);
+}
+.controls {
+  margin-left: auto;
+  gap: 3px;
+}
+.divider {
+  height: 23px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 8px;
+}
+.lang {
+  font-size: 14px;
+  padding: 6px 9px;
+}
+.files {
+  margin-left: 10px;
+  min-height: 38px;
+  padding: 7px 13px;
+}
+.event {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 34px 0 30px;
+}
+.meta,
+.kicker,
+.headings {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.meta {
+  margin-bottom: 9px;
+  letter-spacing: 0.05em;
+}
+.meta .icon,
+.foot .icon {
+  width: 15px;
+  height: 15px;
+}
+i {
+  font-style: normal;
+}
+.actions {
+  align-self: flex-end;
+  padding-bottom: 3px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(318px, 26vw, 374px);
+  align-items: start;
+  gap: clamp(22px, 2.4vw, 42px);
+}
+#board,
+.days,
+.filters,
+.roles,
+.seats,
+.filters > .row,
+.desk {
+  min-width: 0;
+}
+.filters,
+.days,
+.coverage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.filters {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.filters select,
+.filter {
+  min-height: 40px;
+  font-size: 14px;
+}
+.days {
+  max-width: 100%;
+  overflow: auto;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #e8ece2;
+}
+.day {
+  white-space: nowrap;
+  min-height: 35px;
+  font-size: 14px;
+  padding: 6px 15px;
+  flex: none;
+}
+.day:focus-visible {
+  outline-offset: -3px;
+}
+.filter[aria-pressed='true'] {
+  color: var(--alert);
+  background: var(--peach);
+  border-color: #c77557;
+}
+.coverage {
+  font-size: 13px;
+  gap: 14px;
+  margin: 19px 0 17px;
+}
+.coverage b {
+  color: var(--ink);
+}
+.bar {
+  height: 6px;
+  border-radius: 4px;
+  background: #dcded5;
+  overflow: hidden;
+  display: flex;
+  flex: 1;
+}
+.bar i {
+  background: #429474;
+}
+.bar i + i {
+  background: #de754c;
+}
+.block,
+.desk,
+.card,
+.history details,
+.empty {
+  border: 1px solid #d5ded1;
+  background: var(--panel);
+  border-radius: 16px;
+  box-shadow:
+    0 3px 7px #263d2a04,
+    0 1px 1px #263d2a06;
+}
+.block,
+.desk {
+  overflow: hidden;
+}
+.block {
+  margin-bottom: 22px;
+}
+.block h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: 0;
+  padding: 14px 21px;
+  background: #e9efe3;
+}
+.block h2 span {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: auto;
+}
+.venue {
+  display: grid;
+  grid-template-columns: minmax(125px, 23%) 1fr;
+  padding: 0 20px;
+  border-top: 1px solid var(--line);
+  column-gap: 12px;
+}
+.venue h3 {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 15px;
+  padding: 17px 0;
+}
+.venue-icon,
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.venue-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  margin-top: -4px;
+}
+.tone0 {
+  color: #315c42;
+  background: #dcebd4;
+}
+.tone1 {
+  color: #885420;
+  background: #fae4bd;
+}
+.tone2 {
+  color: #2c5861;
+  background: #d7ebef;
+}
+.tone3 {
+  color: #714863;
+  background: #ecdfea;
+}
+.tone4 {
+  color: #824b35;
+  background: #f6dccd;
+}
+.role {
+  display: grid;
+  grid-template-columns: minmax(108px, 28%) minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+}
+.role + .role {
+  border-top: 1px solid #ebeee7;
+}
+.role-name {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  gap: 5px;
+  padding: 6px 4px;
+  min-height: 36px;
+}
+.role-name .icon {
+  opacity: 0;
+}
+.role-name:hover .icon,
+.role-name:focus .icon {
+  opacity: 1;
+}
+.seats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.seat {
+  padding: 5px 10px 5px 6px;
+  border-radius: 24px;
+  min-height: 36px;
+  gap: 7px;
+  font-size: 14px;
+  background: #fbfcf8;
+  border-color: #dbe3d8;
+}
+.avatar {
+  border-radius: 50%;
+  width: 23px;
+  height: 23px;
+  font: 650 12px/1 sans-serif;
+}
+.seat .icon,
+.issue .icon {
+  width: 15px;
+  height: 15px;
+}
+.seat.conflict,
+.seat.vacancy {
+  padding-left: 10px;
+  background: var(--peach);
+  color: var(--alert);
+  border-color: #edb69f;
+}
+.seat.vacancy {
+  border-style: dashed;
+}
+.seat.proposal {
+  background: #e0efd9;
+  border-color: #92bc93;
+  color: var(--green-dark);
+  flex-wrap: wrap;
+}
+.seat.proposal > span:first-of-type:not(.avatar),
+.seat.proposal > .avatar + span {
+  text-decoration: line-through;
+}
+.desk {
+  position: sticky;
+  top: 18px;
+  background: #fefff9;
+}
+.landscape {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.deskbody {
+  padding: 21px 22px 17px;
+}
+.kicker {
+  color: var(--green);
+  gap: 6px;
+}
+.desk h2 {
+  margin: 9px 0;
+  font-size: clamp(24px, 2vw, 30px);
+}
+.stats,
+.metrics {
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.stats i {
+  margin: 0 4px;
+}
+.issues {
+  margin-bottom: 17px;
+  border-block: 1px solid var(--line);
+}
+.issue {
+  width: 100%;
+  font-size: 14px;
+  font-weight: 450;
+  justify-content: flex-start;
+  text-align: left;
+  align-items: flex-start;
+  border: 0;
+  border-radius: 0;
+  padding: 13px 0;
+  background: transparent;
+}
+.issue .icon {
+  margin-top: 2px;
+  color: var(--alert);
+}
+.issue .icon:last-child {
+  color: var(--muted);
+  margin-left: auto;
+}
+.issue + .issue {
+  border-top: 1px dashed #dce2d8;
+}
+.issue small {
+  margin-top: 3px;
+}
+.issue small:first-of-type {
+  color: var(--muted);
+}
+.desk .primary {
+  min-height: 46px;
+}
+.desk .wide + .wide {
+  margin-top: 6px;
+}
+.desk details {
+  margin-top: 11px;
+  border-top: 1px solid var(--line);
+  padding-top: 7px;
+  font-size: 13px;
+}
+.desk details p,
+.preview .muted {
+  font-size: 13px;
+}
+.preview {
+  border-color: #abc4a9;
+}
+.preview .deskbody {
+  padding-top: 14px;
+}
+.preview h2 {
+  margin-top: 0;
+}
+.changes {
+  max-height: max(260px, calc(100vh - 365px));
+  overflow: auto;
+  scrollbar-width: thin;
+  margin-top: 15px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 26px 1fr;
+  align-items: center;
+  margin: 9px 0;
+}
+.pair b {
+  color: var(--green);
+}
+.headings {
+  font-size: 11px;
+  color: var(--muted);
+}
+.changes article {
+  border-top: 1px solid var(--line);
+  padding: 12px 2px 6px;
+  font-size: 14px;
+}
+.foot {
+  margin: 28px 0;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.empty {
+  text-align: center;
+  padding: 38px;
+}
+.empty h2 {
+  margin-bottom: 16px;
+}
+.people-filters {
+  min-width: 0;
+  max-width: 100%;
+}
+.search {
+  position: relative;
+  width: min(340px, 100%);
+}
+.search input {
+  width: 100%;
+  padding-left: 40px;
+}
+.search .icon {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(324px, 100%), 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.card {
+  padding: 20px;
+  min-width: 0;
+}
+.card h2 {
+  font-size: 24px;
+}
+.card .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+}
+.card details {
+  margin: 13px 0 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 5px;
+}
+.item {
+  display: flex;
+  text-align: left;
+}
+.history details {
+  padding: 8px 22px;
+  margin-bottom: 14px;
+}
+.history summary {
+  font-size: 16px;
+}
+.logrow {
+  display: grid;
+  grid-template-columns: 2fr 1fr 20px 1fr;
+  gap: 10px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+.logrow b {
+  color: var(--green);
+}
+dialog {
+  border: none;
+  background: var(--panel);
+  border-radius: 18px;
+  padding: 0;
+  width: min(calc(100% - 28px), 610px);
+  max-height: 90dvh;
+  color: inherit;
+  box-shadow: 0 20px 70px #00150940;
+}
+dialog::backdrop {
+  background: #0d28237a;
+}
+form {
+  padding: 22px 26px;
+}
+.modal-head {
+  margin-bottom: 16px;
+}
+.modal-body > label,
+fieldset {
+  margin: 15px 0;
+}
+label,
+legend {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+label > input:not([type='radio'], [type='checkbox']),
+label > select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 5px;
+  font-size: 16px;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-width: 0;
+  padding: 10px 13px;
+}
+legend {
+  padding: 0 6px;
+}
+.range {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 10px;
+  gap: 9px;
+}
+.range label {
+  min-width: 0;
+  flex: 1;
+}
+.range input {
+  padding-inline: 5px;
+}
+.modal-body footer {
+  margin-top: 19px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+}
+.candidate {
+  display: flex;
+  gap: 12px;
+  padding: 10px 4px;
+  align-items: center;
+  cursor: pointer;
+}
+.candidate + .candidate {
+  border-top: 1px solid var(--line);
+}
+.candidate:has(input:checked) {
+  background: #ecf4e5;
+}
+.pin {
+  padding: 12px;
+  background: #f1f4eb;
+  border-radius: 9px;
+}
+.handout {
+  margin-bottom: 22px;
+  overflow-wrap: anywhere;
+}
+.handout section {
+  padding: 12px 0;
+  border-top: 1px solid #b6c7bb;
+  break-inside: avoid;
+}
+#status:not(:empty) {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #193e32;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 10px;
+  pointer-events: none;
+  max-width: 90%;
+  width: max-content;
+  box-shadow: 0 6px 25px #0002;
+}
+#paper {
+  display: none;
+}
+@media (max-width: 1200px) {
+  .role-name .icon {
+    display: none;
+  }
+  .shell {
+    width: 94%;
+  }
+  .bar-top {
+    gap: 22px;
+  }
+  nav {
+    gap: 4px;
+  }
+  .venue {
+    padding: 0 13px;
+  }
+  .role {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  .venue h3 {
+    font-size: 14px;
+  }
+  .seat {
+    font-size: 13px;
+  }
+  .deskbody {
+    padding-inline: 17px;
+  }
+  .actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 970px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk {
+    grid-row: 1;
+    position: relative;
+    top: auto;
+  }
+  .desk:not(.preview) .landscape {
+    width: 240px;
+    height: 75px;
+    position: absolute;
+    right: 0;
+    top: 0;
+    border-radius: 0 0 0 14px;
+  }
+  .desk:not(.preview) .deskbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 215px;
+    gap: 3px 20px;
+    padding: 15px 17px;
+  }
+  .desk:not(.preview) :is(.kicker, h2, .stats, .issues) {
+    grid-column: 1;
+  }
+  .desk:not(.preview) .primary {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: start;
+  }
+  .desk:not(.preview) .ghost {
+    grid-column: 2;
+    grid-row: 4;
+    align-self: start;
+    margin-top: 50px;
+  }
+  .desk:not(.preview) details {
+    grid-column: 1 / -1;
+  }
+  .stats,
+  .issues,
+  .desk h2 {
+    margin: 0;
+  }
+  .issues {
+    margin-top: 7px;
+    border-bottom: none;
+  }
+  .issue {
+    padding: 8px 0;
+  }
+  .issue small:first-of-type {
+    display: none;
+  }
+  .role-name .icon {
+    display: none;
+  }
+  .role {
+    grid-template-columns: 125px minmax(0, 1fr);
+  }
+  .event {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    margin: 22px 0 16px;
+  }
+  .actions {
+    align-self: start;
+  }
+  .bar-top {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    height: 46px;
+    gap: 12px;
+  }
+  .changes {
+    max-height: 50vh;
+  }
+  .preview h2 {
+    margin: 8px 0;
+  }
+}
+@media (max-width: 740px) {
+  .shell {
+    width: 92%;
+  }
+  .desk:not(.preview) .landscape {
+    display: none;
+  }
+  .desk:not(.preview) .deskbody {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 14px;
+  }
+  .desk:not(.preview) .deskbody :is(.kicker, h2, .issues, .stats, details) {
+    grid-column: 1/-1;
+  }
+  .desk:not(.preview) .deskbody :is(.primary, .ghost) {
+    grid-row: auto;
+    grid-column: auto;
+    min-height: 45px;
+    margin: 0;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .desk:not(.preview) .kicker {
+    display: none;
+  }
+  .desk h2 {
+    margin: 0;
+  }
+  .stats {
+    margin: 0;
+  }
+  .issues {
+    margin: 2px 0;
+  }
+  .issue {
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 0;
+  }
+  .issue small {
+    display: none;
+  }
+  .issue .icon {
+    margin-top: 0;
+  }
+  .desk details {
+    margin-top: 0;
+    padding: 0;
+  }
+  .desk summary {
+    padding: 6px 0;
+  }
+  .desk .wide + .wide {
+    margin-top: 3px;
+  }
+  .venue {
+    display: block;
+  }
+  .venue h3 {
+    padding: 15px 0 5px;
+  }
+  .role {
+    gap: 6px;
+    grid-template-columns: 100px minmax(0, 1fr);
+    padding: 8px 0;
+  }
+  .role-name {
+    padding-left: 0;
+    gap: 0;
+    display: block;
+  }
+  .role-name .icon {
+    display: none;
+  }
+  .layout {
+    gap: 20px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .filters > .row {
+    flex-wrap: wrap;
+  }
+  .coverage {
+    gap: 9px;
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 23px;
+    gap: 5px;
+  }
+  .brand svg {
+    width: 30px;
+    height: 33px;
+  }
+  .controls {
+    gap: 0;
+  }
+  .controls .tool {
+    width: 32px;
+  }
+  .divider {
+    display: none;
+  }
+  .files {
+    margin: 0;
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+  .lang {
+    padding-inline: 7px;
+  }
+  .nav {
+    font-size: 14px;
+    gap: 6px;
+    padding: 0 5px;
+  }
+  .actions button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .meta {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .logrow {
+    grid-template-columns: 1fr 20px 1fr;
+  }
+  .logrow strong {
+    grid-column: 1/-1;
+  }
+  form {
+    padding: 17px;
+  }
+  .range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 10px;
+  }
+  .range label {
+    grid-column: 1;
+  }
+  .range button {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+  }
+}
+@media (max-width: 435px) {
+  .role-name {
+    font-size: 13px;
+  }
+  .bar-top {
+    gap: 6px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .files .icon,
+  .meta .icon {
+    display: none;
+  }
+  .role {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+  .nav {
+    flex: 1;
+  }
+  nav {
+    gap: 1px;
+  }
+  .seat {
+    min-height: 40px;
+  }
+  .desk h2 {
+    font-size: 23px;
+  }
+}
+@media (max-width: 365px) {
+  .bar-top {
+    justify-content: center;
+  }
+  .controls {
+    margin: 0;
+  }
+  .nav .icon {
+    display: none;
+  }
+  .meta {
+    letter-spacing: 0;
+  }
+  .filters select {
+    max-width: 165px;
+  }
+  .day {
+    padding-inline: 11px;
+  }
+}
+@media print {
+  :root {
+    background: white;
+    color: black;
+    font-size: 12pt;
+  }
+  body:has(dialog[open]) {
+    overflow: visible;
+  }
+  #app,
+  #modal,
+  #status {
+    display: none !important;
+  }
+  #modal::backdrop {
+    background: transparent;
+  }
+  #paper {
+    display: block;
+  }
+  .handout .brand {
+    font-size: 18pt;
+  }
+  .handout h1 {
+    font-size: 26pt;
+  }
+}
+
+.avatar::before {
+  content: attr(data-letter);
+}
+
+.sample {
+  padding: 2px 7px;
+  background: #e2ebd8;
+  color: #375636;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.meta {
+  flex-wrap: wrap;
+}
+.seat.left-open {
+  background: var(--peach);
+  border-color: #edb69f;
+  color: var(--alert);
+}
+@media (max-width: 435px) {
+  .meta {
+    font-size: 10px;
+    gap: 4px;
+  }
+}
+@media (max-width: 365px) {
+  .meta {
+    font-size: 9px;
+  }
+  .sample {
+    font-size: 9px;
+  }
+}
+
+.jump {
+  position: absolute;
+  z-index: 4;
+}
+.jump:not(:focus) {
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0;
+}
+.remaining small {
+  margin-block: 5px;
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="modal" aria-labelledby="modal-title"><form id="form" autocomplete="off"></form></dialog>
+<div role="status" id="status" aria-live="polite"></div>
+<div id="paper"></div>
+<noscript>Enable JavaScript to use RosterFern locally. 请启用 JavaScript 以在本地使用 RosterFern。</noscript>
+<script>(()=>{var dt={board:"M3 4h18v16H3zM3 10h18M9 10v10M7 2v4M17 2v4",people:"M15 20v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2M9 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m7-7a3.5 3.5 0 0 1 0 7m2 4q4 1 4 6",log:"M3 5v6h6M3 11a9 9 0 1 1 2 7M12 7v6l3 2",undo:"M4 10h11a6 6 0 0 1 0 12M9 5l-5 5 5 5",redo:"M20 10H9a6 6 0 0 0 0 12M15 5l5 5-5 5",file:"M3 5h7l2 3h9v12H3zM3 11h18",edit:"m4 16 13-13 4 4L8 20l-5 1zM14 6l4 4",plus:"M5 12h14M12 5v14",absent:"M16 21v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m7-2H22",arrow:"M4 12h16m-6-6 6 6-6 6",check:"m4 13 5 5L21 6",close:"m6 6 12 12M6 18 18 6",lock:"M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3",alert:"M12 3 2 21h20zM12 10v4m0 3v.2",time:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2",pin:"M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 14 0M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0",print:"M6 8V3h12v5M6 17H2V9h20v8h-4M6 14h12v7H6zM18 11.5h.2",download:"M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6",search:"M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0m-2 5 7 7",sprout:"M12 21v-8C11 6 17 3 22 3c0 7-3 11-10 11C11 8 7 7 2 7c0 6 4 9 10 9",chevron:"m9 6 6 6-6 6",room:"M4 20V9l8-6 8 6v11H4ZM9 20v-7h6v7",flag:"M5 22V4m0 1C10-1 15 9 21 3v10c-6 6-11-4-16 2",water:"M2 7q3-3 6 0t6 0t7 0M2 12q3-3 6 0t6 0t7 0M2 17q3-3 6 0t6 0t7 0",tree:"M12 22v-5m-8 0 5-7H6l6-8 6 8h-3l5 7Z"},S=t=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${dt[t]}"/></svg>`,oe=`<svg width="38" height="40" aria-hidden="true" viewBox="0 0 38 40" fill="#145c47">
+  <path d="M9 39Q12 21 26 9" stroke="#145c47" fill="none" stroke-width="2.3"/>
+  <path d="M22 13Q22 1 35 1Q34 12 22 13M17 20Q7 12 14 3Q21 8 17 20M12 29Q1 25 3 13Q13 16 12 29M17 20Q25 10 36 16Q29 25 17 20M12 29Q19 21 31 26Q24 35 12 29"/>
+  <circle cx="5" cy="6" r="3.4" fill="#e87744"/></svg>`;function he(t,e,s,i,a){return`<g transform="translate(${t} ${e}) scale(${s})">
+    <path d="M3 45V18h64v27" fill="#ffe9b8" stroke="#173e35" stroke-width="2.5"/>
+    <path d="M42 45V21h24v24M11 39V25h22v14" fill="#2d6551"/>
+    <path d="M0 17 12 0h46l12 17v4q-6 6-14 0-7 6-14 0-7 6-14 0-7 6-14 0-7 6-14 0Z" fill="${i}"/>
+    <path d="M14 21v-4L21 0h9l-2 17v4q-7 6-14 0M42 21v-4L40 0h9l7 17v4q-7 6-14 0" fill="${a}"/>
+    <path d="M0 17h70v3H0Z" fill="#173e35" opacity=".13"/>
+    <path d="M6 37h33v8H6z" fill="${i}"/>
+    <circle cx="15" cy="34" r="4" fill="#f3c655"/><circle cx="23" cy="34" r="4" fill="#ef7446"/>
+  </g>`}var Ae=`<svg viewBox="0 0 346 109" aria-hidden="true" class="landscape" preserveAspectRatio="xMidYMid slice">
+  <path fill="#d9eee6" d="M0 0h346v109H0z"/>
+  <circle fill="#f7bd55" cx="254" cy="34" r="23"/>
+  <path d="M0 34Q58 16 136 59T270 41Q316 23 346 29V109H0" fill="#9fcbac"/>
+  <path d="M0 68Q125 36 221 58T346 41V109H0" fill="#6ca486"/>
+  <path d="M0 91Q138 60 346 77V109H0" fill="#c9d887"/>
+  <g fill="#28674d">${[[-2,11],[17,32],[39,26],[211,40],[290,22],[322,5],[343,19]].map(([t,e])=>`<path d="M0 0q-31 49-5 52v18h10V52Q31 52 0 0" transform="translate(${t} ${e})"/>`).join("")}</g>
+  <path d="M-10 2Q80 58 196 -7" fill="none" stroke="#164638" stroke-width="1.5"/>
+  ${["#d95f39","#fffcdb","#19654f","#dfa42c","#d95f39","#fffcdb","#19654f","#dfa42c","#d95f39"].map((t,e)=>`<path transform="translate(${11+e*19} ${27-(e-4)**2*1.04}) rotate(${(4-e)*6})" fill="${t}" d="M-6 0h12L0 11Z"/>`).join("")}
+  ${he(222,50,.78,"#326c60","#fff0c9")}${he(54,44,.97,"#d97447","#ffe9c6")}${he(130,35,1.24,"#e7a43b","#fff2c9")}
+  <path fill="#f5e5b4" d="M175 91Q222 86 245 109h-83q46-12 13-18"/>
+  <path fill="#154e3e" d="M0 109V66q20 2 23 28 21-20 35 2 16-14 43 13m143 0q10-20 32-15 9-28 31-10 7-34 39-31v56"/>
+  <path fill="none" stroke="#2e634e" stroke-width="1.6" d="M189 17q4-3 8 1 3-6 8-5m1 10q3-3 7 0 3-5 7-4"/>
+</svg>`;var ae=t=>new Date(t*6e4).toISOString().slice(0,16);function T(t){if(typeof t!="string"||!/^20\d\d-\d\d-\d\dT\d\d:\d\d$/.test(t))return NaN;let e=Date.parse(t+":00Z")/6e4;return Number.isFinite(e)&&ae(e)===t?e:NaN}function m(t,e,s="invalid"){if(!t)throw Object.assign(new Error(e+" · "+s),{field:e,why:s})}function X(t,e,s){m(t&&typeof t=="object"&&!Array.isArray(t),e);let i=s.split(" ");for(let a of i)m(Object.hasOwn(t,a),e+"."+a,"missing");for(let a of Object.keys(t))m(i.includes(a),e+"."+a,"unknown")}function re(t,e,s=80){m(typeof t=="string"&&t.trim()===t&&t.length&&t.length<=s&&!/[\p{Cc}\p{Cs}\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/u.test(t),e,"text")}function me(t,e,s,i){m(Number.isSafeInteger(t)&&t>=s&&t<=i,e,"range")}function K(t,e,s,i){m(Array.isArray(t)&&t.length>=s&&t.length<=i,e,"count")}function Re(t,e,s){m(typeof t=="string"&&/^[A-Za-z][\w-]{0,31}$/.test(t),e,"id"),m(!s.has(t),e,"duplicate"),s.add(t)}function Te(t,e){re(t,e,40),m(!t.includes("|"),e,"role")}function Oe(t,e){let s=T(t.start),i=T(t.end);m(Number.isFinite(s)&&Number.isFinite(i)&&i>s,e,"interval")}function q(t){X(t,"$","version title offsetMinutes travelMinutes people shifts"),m(t.version===1,"version","version"),re(t.title,"title"),me(t.offsetMinutes,"offsetMinutes",-720,840),me(t.travelMinutes,"travelMinutes",0,240),K(t.people,"people",0,200),K(t.shifts,"shifts",0,600);let e=new Set,s=new Set;for(let[a,r]of t.people.entries()){let o="people["+a+"]";X(r,o,"id name limitMinutes skills preferred available absent"),Re(r.id,o+".id",e),re(r.name,o+".name"),me(r.limitMinutes,o+".limitMinutes",0,43200);for(let l of["skills","preferred"]){let u=r[l];K(u,o+"."+l,0,32);for(let c of u)Te(c,o+"."+l);m(new Set(u).size===u.length,o+"."+l,"duplicate")}m(r.preferred.every(l=>r.skills.includes(l)),o+".preferred","subset");for(let l of["available","absent"]){K(r[l],o+"."+l,0,32);for(let[u,c]of r[l].entries()){let f=o+"."+l+"["+u+"]";X(c,f,"start end"),Oe(c,f)}}}let i=0;for(let[a,r]of t.shifts.entries()){let o="shifts["+a+"]";X(r,o,"id venue role start end seats"),Re(r.id,o+".id",s),re(r.venue,o+".venue"),Te(r.role,o+".role"),Oe(r,o),m(T(r.end)-T(r.start)<=1440,o,"day"),K(r.seats,o+".seats",1,20),i+=r.seats.length;for(let[l,u]of r.seats.entries()){let c=o+".seats["+l+"]";X(u,c,"person pinned"),m(u.person===null||e.has(u.person),c+".person","reference"),m(typeof u.pinned=="boolean",c+".pinned")}}return m(i<=600,"seats","count"),t}function ve(t,e){let s=new Set(t.map(a=>a.id)),i=1;for(;s.has(e+i);)i++;return e+i}function qe(t){return t.shifts.flatMap(e=>e.seats.map((s,i)=>({shift:e,index:i,...s,start:T(e.start),end:T(e.end),duration:T(e.end)-T(e.start)})))}function Le(t,e){let s=structuredClone(t),i=s.shifts.flatMap(a=>a.seats);return m(Array.isArray(e)&&i.length===e.length,"plan","stale"),i.forEach((a,r)=>{m(!a.pinned||a.person===e[r],"plan","pinned"),a.person=e[r]}),q(s)}var z=navigator.language.toLowerCase().startsWith("zh");try{let t=localStorage.getItem("rosterfern.language");t&&(z=t==="zh")}catch{}function Pe(){z=!z;try{localStorage.setItem("rosterfern.language",z?"zh":"en")}catch{}}var n=(t,e)=>z?e:t,v=t=>String(t).replace(/[&<>"']/g,e=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[e]),P=t=>[...new Set(t)],Ve=t=>t.slice(11),N=t=>t.slice(0,10),Ie=(t,e=!1)=>new Date(N(t)+"T12:00Z").toLocaleDateString(n("en-GB","zh-CN"),{timeZone:"UTC",weekday:e?"long":"short",month:"short",day:"numeric"}),ee=t=>Ve(t.start)+"–"+(N(t.start)===N(t.end)?"":(N(t.end).slice(0,4)===N(t.start).slice(0,4)?N(t.end).slice(5):N(t.end))+" ")+Ve(t.end),A=t=>N(t.start)+" · "+ee(t),R=t=>n((t>=60?Math.floor(t/60)+"h":"")+(t%60||t===0?t%60+"m":""),(t>=60?Math.floor(t/60)+"小时":"")+(t%60||t===0?t%60+"分":"")),J=t=>"UTC"+(t<0?"−":"+")+[Math.floor(Math.abs(t)/60),Math.abs(t)%60].map(e=>String(e).padStart(2,"0")).join(":");function C(t,e){let s=t.people.find(i=>i.id===e);return s?s.name+(t.people.some(i=>i.name===s.name&&i!==s)?" ("+s.id+")":""):n("Open","空缺")}var $=(t,e,s="",i="",a="",r="")=>`<button type="button" data-action="${t}" data-value="${v(a)}" class="${i}" ${r}>${s?S(s):""}${v(e)}</button>`,V=(t,e,s,i="",a="")=>$(t,"",s,"tool",i,`aria-label="${v(e)}" title="${v(e)}" ${a}`),L=(t,e,s=!1)=>`<option value="${v(t)}" ${s?"selected":""}>${v(e)}</option>`,k=()=>({repair:n("Repair","修复排班"),build:n("Build from scratch","重新排班"),load:n("Load event","载入活动"),settings:n("Event settings","活动设置"),absence:n("Record absence","登记缺席"),person:n("Edit volunteer","编辑志愿者"),shift:n("Edit shift","编辑班次"),seat:n("Assign seat","分配岗位"),newPerson:n("Add volunteer","添加志愿者"),newShift:n("Add shift","添加班次"),removePerson:n("Remove volunteer","移除志愿者"),removeShift:n("Remove shift","移除班次"),board:n("Board","排班表"),people:n("People","志愿者"),history:n("Changes","变更记录"),file:n("Files","文件"),undo:n("Undo","撤销"),redo:n("Redo","重做"),cancel:n("Cancel","取消"),apply:n("Apply plan","应用方案"),close:n("Close","关闭"),save:n("Save","保存"),preview:n("Preview repair","预览修复"),print:n("Print","打印"),calendar:n("Calendar (.ics)","日历 (.ics)"),blank:n("New event","新建活动"),weekend:n("Two call-outs","两人缺席"),busy:n("Build a busy weekend","繁忙周末 · 从头排班"),gap:n("Two unavoidable gaps","两个无法填补的空缺")});function W(t,e){let s=e.slots[t.other]?.shift;switch(t.code){case"skill":return n("Missing skill","缺少所需技能");case"away":return n("Away ","缺席 ")+A({start:ae(t.range.start),end:ae(t.range.end)});case"outside":return n("Outside available hours","不在可用时段内");case"cap":return R(t.load)+n(" exceeds limit of "," 超出上限 ")+R(t.limit);case"overlap":return n("Overlaps ","时间重叠 · ")+s.role+" · "+s.venue+" "+ee(s);case"travel":return n("Travel ","转场 ")+R(t.gap)+" / "+R(t.required)+" ↔ "+s.role+" · "+s.venue+" "+ee(s)}}function Ue(t){let e={invalid:n("Invalid value","值无效"),missing:n("Required field missing","缺少必填项"),unknown:n("Unexpected data","包含无法识别的数据"),duplicate:n("Duplicate value","值重复"),id:n("Use a short letter-led ID","请使用以字母开头的简短编号"),text:n("Check length, spaces and control characters","请检查长度、首尾空格和控制字符"),integer:n("Use integers without decimals or exponents. Write zero as 0.","请用整数，不加小数点或指数，零写作 0。"),range:n("Check the integer and its limits","请检查整数及其范围"),count:n("Item count outside limits","条目数超出范围"),subset:n("Preferred roles must be skills","偏好岗位必须属于已有技能"),role:n("A role cannot contain |","岗位名中不能含 |"),interval:n("Use a valid start and later end in 2000–2099","起止时间须在 2000–2099 年间，结束时间须晚于开始时间"),day:n("A shift can last up to 24 hours","单班最多 24 小时"),reference:n("Unknown volunteer ID","志愿者编号不存在"),version:n("Expected schema version 1","仅支持版本 1"),size:n("File exceeds 6 MB","文件超过 6 MB"),syntax:n("Malformed file","文件格式错误"),columns:n("Check the CSV header and columns","请检查 CSV 表头及列数"),mismatch:n("Inconsistent shift data","同一班次数据不一致"),order:n("Number seats from 1 in order","岗位编号须从 1 开始依次递增"),busy:n("Clear or unlock the affected seats first","请先清空或解锁相关岗位"),linked:n("Reassign this volunteer’s seats first","请先调整此人的所有班次")};return t.field?String(t.field).slice(0,90)+" · "+(e[t.why]??e.invalid):n("Could not read this file. Use UTF-8 JSON or CSV.","无法读取文件。请使用 UTF-8 编码的 JSON 或 CSV。")}var pt=(t,e)=>t.start-e.start||t.end-e.end,ze=(t,e)=>t.start<e.end&&e.start<t.end;function De(t){let e=[];for(let s of t.map(i=>({start:T(i.start),end:T(i.end)})).sort(pt)){let i=e.at(-1);i&&i.end>=s.start?i.end=Math.max(i.end,s.end):e.push(s)}return e}function ut(t){return{...t,available:De(t.available),absent:De(t.absent),skills:new Set(t.skills),preferred:new Set(t.preferred)}}function ft(t,e){let s=[];t.skills.has(e.shift.role)||s.push({code:"skill"}),t.available.some(i=>i.start<=e.start&&e.end<=i.end)||s.push({code:"outside"});for(let i of t.absent)ze(i,e)&&s.push({code:"away",range:i});return s}function ht(t,e,s){return ze(t,e)?"overlap":t.shift.venue!==e.shift.venue&&Math.max(e.start-t.end,t.start-e.end)<s?"travel":null}function Y(t){let e=qe(t),s=new Map(t.people.map(l=>[l.id,{...ut(l),tasks:[],minutes:0}]));e.forEach((l,u)=>{if(l.person){let c=s.get(l.person);c.minutes+=l.duration,c.tasks.push(u)}});function i(l,u){let c=s.get(u),f=e[l],h=ft(c,f),d=c.minutes+(f.person===u?0:f.duration);d>c.limitMinutes&&h.push({code:"cap",load:d,limit:c.limitMinutes});for(let p of c.tasks)if(l!==p){let g=ht(f,e[p],t.travelMinutes);g&&h.push({code:g,other:p,gap:Math.max(f.start-e[p].end,e[p].start-f.end),required:t.travelMinutes})}return h}let a=e.map((l,u)=>l.person?i(u,l.person):[]),r=e.filter(l=>!l.person).length,o=a.filter(l=>l.length).length;return{people:s,slots:e,reasons:i,issues:a,gaps:r,conflicts:o,covered:e.length-r-o}}function ge(t="weekend",e=!1){let s=(h,d)=>e?d:h,i={version:1,title:s("Fernbank Makers’ Weekend","蕨岸周末手作集市"),offsetMinutes:480,travelMinutes:15,people:[],shifts:[]};if(t==="blank")return{...i,title:s("New event","新活动")};let a="Aster Briar Clover Dove Echo Flint Grove Hazel Iris Juniper Kit Lark Moss Nova Olive Piper Quill Rain Sable Thyme Uma Vale Wren Yarrow".split(" "),r=s(["Screen print","Welcome","Map desk","Sound","Stall support","Bookbinding","Wayfinding","Gallery guide","Kids’ crafts","Stage host","Tea stand","Runner"],["丝网印刷","迎宾","导览台","音响","摊位协助","书籍装帧","引路","展览讲解","亲子手作","舞台主持","茶摊","机动"]),o=s(["Ink Hall","Orchard Gate","River Stage","Birch Yard"],["墨香厅","果园门","河畔舞台","白桦庭院"]),l=(h,d)=>"2027-09-"+h+"T"+String(d).padStart(2,"0")+":00",u=(h,d)=>({start:l(h,d),end:l(h,d+2)}),c=[[0],[0,1],[1,2],[2],[3],[3]];for(let h=0;h<a.length;h++){let d=(c[h]??[4+(h-6)%8,4+(h-5)%8]).map(p=>r[p]);i.people.push({id:"v"+(h+1),name:a[h],limitMinutes:h<6?480:600,skills:d,preferred:[d[0]],available:[18,19].map(p=>({start:l(p,9),end:l(p,18)})),absent:[0,4].includes(h)?[u(18,9)]:[]})}function f(h,d,p,g,w,E=!1){i.shifts.push({id:"s"+(i.shifts.length+1),venue:o[p],role:r[g],...u(h,d),seats:w.map(U=>({person:i.people[U].id,pinned:E}))})}for(let h of[18,19])for(let d of[9,13])f(h,d,0,0,[0]),f(h,d,1,1,[1]),f(h,d,1,2,[2]),f(h,d,2,3,[4]),f(h,d,0,5,[7,15]),f(h,d,1,6,[8,16]),f(h,d,2,9,[11],!0),f(h,d,2,11,[13,21]),f(h,d,3,4,[6,14,22]),f(h,d,3,7,[9,17]),f(h,d,3,8,[10,18]),f(h,d,3,10,[12,20]);if(t==="gap"&&(i.people[5].absent.push(u(18,9)),i.shifts[2].seats[0].pinned=!0),t==="busy"){for(let h of i.people)h.absent=[];for(let h of i.shifts)for(let d of h.seats)d.pinned||(d.person=null);for(let h of[18,19]){f(h,16,0,5,[7,15]),f(h,16,3,4,[6,14]),f(h,16,2,11,[13,21]);for(let d of i.shifts.slice(-3))for(let p of d.seats)p.person=null}}return i}var le=class{constructor(e){this.event=q(e),this.saved=this.event,this.past=[],this.future=[],this.request=null,this.plan=null}get dirty(){return this.saved!==this.event}cancel(){this.request=this.plan=null}begin(e){return this.cancel(),this.request={event:this.event,mode:e}}receive(e,s){if(!e||e!==this.request||e.event!==this.event)return!1;m(s.mode===e.mode,"plan","stale");let i=Le(this.event,s.ids),a=Y(i);return m(!a.issues.some((r,o)=>r.length&&!a.slots[o].pinned),"plan","invalid"),this.request=null,this.plan={next:i,result:s},!0}apply(e){m(e&&this.plan===e,"plan","stale"),this.commit(e.next,e.result.mode)}commit(e,s){q(e),this.cancel(),JSON.stringify(e)!==JSON.stringify(this.event)&&(this.past.push({before:this.event,after:e,action:s}),this.past.length>40&&this.past.shift(),this.event=e,this.future=[])}undo(){this.cancel();let e=this.past.pop();e&&(this.future.push(e),this.event=e.before)}redo(){this.cancel();let e=this.future.pop();e&&(this.past.push(e),this.event=e.after)}};var Fe=new TextEncoder;function Qe(t){return m(Fe.encode(t).length<=6e6,"file","size"),t.replace(/^\uFEFF/,"")}function We(t){let e=Qe(t),s;try{s=JSON.parse(e)}catch{m(!1,"JSON","syntax")}let i=[];for(let a of e.matchAll(/"(?:[^"\\]|\\.)*"\s*:?|[{}]|-?\d[\d.eE+-]*/g)){let r=a[0];if(r==="{")i.push(new Set);else if(r==="}")i.pop();else if(r.endsWith(":")){let o=JSON.parse(r.slice(0,-1));m(!i.at(-1).has(o),"JSON","duplicate"),i.at(-1).add(o)}else r[0]!=='"'&&m(/^(?:0|-?[1-9]\d*)$/.test(r),"JSON","integer")}return q(s)}var _=["type","id","name","offsetMinutes","travelMinutes","limitMinutes","skills","preferred","start","end","venue","role","seat","person","pinned"],Je=/^[\s\p{Cf}]*[=+\-@＝＋－＠']/u;function mt(t){let e=String(t??"");return'"'+(Je.test(e)?"'":"")+e.replaceAll('"','""')+'"'}function Ye(t){q(t);let e=[_],s=i=>e.push(_.map(a=>i[a]));s({type:"event",name:t.title,offsetMinutes:t.offsetMinutes,travelMinutes:t.travelMinutes});for(let i of t.people){s({type:"person",id:i.id,name:i.name,limitMinutes:i.limitMinutes,skills:i.skills.join("|"),preferred:i.preferred.join("|")});for(let a of["available","absent"])for(let r of i[a])s({type:a,id:i.id,...r})}for(let i of t.shifts)i.seats.forEach((a,r)=>s({type:"seat",...i,seat:r+1,person:a.person,pinned:a.pinned?1:0}));return"\uFEFF"+e.map(i=>i.map(mt).join(",")).join(`\r
+`)+`\r
+`}function vt(t){let e=[],s=0;for(;s<t.length;){let i=[],a="CSV["+(e.length+1)+"]";for(m(e.length<13602,a,"count");;){let r="";if(t[s]==='"')for(s++;;){let o=t.indexOf('"',s);if(m(o!==-1,a,"syntax"),r+=t.slice(s,o),s=o+1,t[s]!=='"')break;r+='"',s++}else{let o=s;for(;s<t.length&&!`,\r
+"`.includes(t[s]);)s++;r=t.slice(o,s)}if(i.push(r.startsWith("'")&&Je.test(r.slice(1))?r.slice(1):r),t[s]!==",")break;m(i.length<_.length,a,"columns"),s++}if(m(i.length===_.length,a,"columns"),e.push(i),s===t.length)break;t[s]==="\r"&&s++,m(t[s]===`
+`,a,"syntax"),s++}return e}function _e(t){let[e,...s]=vt(Qe(t));m(e&&_.every((o,l)=>o===e[l]),"CSV","columns"),m(s[0]?.[0]==="event","CSV[2]","missing");let i={version:1,people:[],shifts:[]},a=new Map,r=new Map;for(let[o,l]of s.entries()){let U=function(j){let D=["type",...j.split(" ")];for(let fe of _)m(!c[fe]||D.includes(fe),u+"."+fe,"unknown")},Q=function(j){return m(/^-?(0|[1-9]\d*)$/.test(c[j]),u+"."+j,"range"),Number(c[j])},u="CSV["+(o+2)+"]",c=Object.fromEntries(_.map((j,D)=>[j,l[D]])),{type:f,id:h,name:d,start:p,end:g,venue:w,role:E}=c;if(f==="event"&&o===0)U("name offsetMinutes travelMinutes"),Object.assign(i,{title:d,offsetMinutes:Q("offsetMinutes"),travelMinutes:Q("travelMinutes")});else if(f==="person"){U("id name limitMinutes skills preferred");let j={id:h,name:d,limitMinutes:Q("limitMinutes"),available:[],absent:[],skills:c.skills?c.skills.split("|"):[],preferred:c.preferred?c.preferred.split("|"):[]};i.people.push(j),a.set(h,j)}else if(f==="available"||f==="absent")U("id start end"),m(a.has(h),u+".id","reference"),a.get(h)[f].push({start:p,end:g});else if(f==="seat"){if(U("id start end venue role seat person pinned"),!r.has(h)){let D={id:h,start:p,end:g,venue:w,role:E,seats:[]};i.shifts.push(D),r.set(h,D)}let j=r.get(h);m(["start","end","venue","role"].every(D=>j[D]===c[D]),u,"mismatch"),m(Q("seat")===j.seats.length+1,u+".seat","order"),m(["0","1"].includes(c.pinned),u+".pinned","range"),j.seats.push({person:c.person||null,pinned:c.pinned==="1"})}else m(!1,u+".type","unknown")}return q(i)}function Be(t){return t.replace(/[\\,;]/g,e=>"\\"+e)}function He(t){return new Date(t).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"")}function gt(t){let e="",s=0;for(let i of t){let a=Fe.encode(i).length;s+a>75&&(e+=`\r
+ `,s=1),e+=i,s+=a}return e}function Ze(t,e,s=Date.now()){q(t),m(t.people.some(r=>r.id===e),"person","reference");let i=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//RosterFern//Volunteer shifts 1.0//EN","CALSCALE:GREGORIAN"],a=r=>He((T(r)-t.offsetMinutes)*6e4);for(let r of t.shifts)r.seats.forEach((o,l)=>{o.person===e&&i.push("BEGIN:VEVENT","UID:"+encodeURIComponent(t.title)+"/"+e+"/"+r.id+"/"+l+"@rosterfern.invalid","DTSTAMP:"+He(s),"DTSTART:"+a(r.start),"DTEND:"+a(r.end),"SUMMARY:"+Be(t.title+" · "+r.role),"LOCATION:"+Be(r.venue),"END:VEVENT")});return i.map(gt).join(`\r
+`)+`\r
+`}var ce=(t,e)=>t.issues[e].length?"conflict":t.slots[e].person?"":"vacancy",$t=(t,e)=>t.issues[e].length?n("Conflict","冲突"):n("Open seat","空缺");function be(t){return`<span aria-hidden="true" class="avatar tone${t.codePointAt(0)%5}" data-letter="${v([...t][0].toUpperCase())}"></span>`}function bt(t,e,s,i){let a=e.slots[s],r=C(t,a.person),o=ce(e,s),l=i&&a.person!==i.slots[s].person,u=l?C(t,i.slots[s].person):"",c=[l?r+" → "+u:r,a.shift.role,a.shift.venue,A(a.shift),n("Seat ","岗位 ")+(a.index+1)];return o&&c.push($t(e,s)),a.pinned&&c.push(n("Pinned","已锁定")),`<button type="button" class="seat ${o} ${l?"proposal":""} ${l&&!i.slots[s].person?"left-open":""}" data-action="seat" data-value="${s}" title="${v(c.join(" · "))}" aria-label="${v(c.join(" · "))}">
+    ${o?S(a.person?"alert":"plus"):be(r)}<span>${v(r)}</span>${a.pinned?S("lock"):""}
+    ${l?S("arrow")+"<b>"+v(C(t,i.slots[s].person))+"</b>":""}</button>`}function wt(t,e,s,i){let a=e.slots[i],r=s.slots[i].person,o=e.issues[i].slice(0,2).map(l=>W(l,e));if(e.issues[i].length>2&&o.push("+"+(e.issues[i].length-2)+n(" more issues"," 项其他冲突")),a.person||o.push(n("Open seat","空缺岗位")),a.person&&!o.length){let l=s.people.get(a.person).tasks.find(u=>e.slots[u].person!==a.person);if(l!==void 0){let u=e.slots[l].shift;o.push(C(t,a.person)+n(" moves to "," 调至 ")+u.role+" · "+A(u))}else o.push(n("Rebalanced for coverage or workload","为提高覆盖率或平衡工作量而调整"))}if(r){let l=s.people.get(r);o.push(C(t,r)+n(" qualifies"," 符合要求")+" · "+R(l.minutes)+" / "+R(l.limitMinutes))}else o.push(n("Unfilled in this plan. Review candidates.","方案未填补此岗位，可逐人查看原因。"));return o.join(" · ")}function yt(t,e){if(!(e.conflicts||e.gaps))return"";let s=[];return e.slots.forEach((i,a)=>{if(!ce(e,a))return;let r=i.shift,o=[];if(i.pinned)o.push(i.person?n("Pinned","已锁定")+" · "+C(t,i.person)+" · "+W(e.issues[a][0],e):n("Pinned open for manual handling","已锁定为空缺，留待手动处理"));else{let l=t.people.filter(u=>u.skills.includes(r.role));l.length||o.push(n("No one has this skill.","没有人具备这项技能。"));for(let u of l.slice(0,4)){let c=e.reasons(a,u.id);o.push(C(t,u.id)+" · "+(c.length?c.slice(0,3).map(f=>W(f,e)).join(" · "):n("Eligible in this plan","在此方案中可以接班")))}l.length>4&&o.push("+"+(l.length-4)+n(" other skilled volunteers"," 位具备该技能的志愿者"))}s.push(`<article><strong>${v(r.role)} · #${i.index+1}</strong>
+      <small>${v(r.venue)} · ${A(r)}</small>
+      ${o.map(l=>'<small class="problem">'+v(l)+"</small>").join("")}</article>`)}),`<details class="remaining" open><summary>${n("Remaining issues","仍待处理")} (${s.length})</summary>${s.join("")}</details>`}function Mt(t,e,s,i){let a=k(),r=e.slots.map((o,l)=>o.person!==s.slots[l].person?l:-1).filter(o=>o>=0);return`<aside class="desk preview" aria-label="${n("Plan preview","方案预览")}">
+    <div class="deskbody">
+      <div class="row between"><span class="kicker">${n("PREVIEW","预览")} · ${a[i.mode]}</span>${V("cancel",a.cancel,"close")}</div>
+      <h2 tabindex="-1" id="preview-title">${r.length} ${n(r.length===1?"change":"changes","项变更")}</h2>
+      <div class="metrics">${n("Covered","已覆盖")} <strong>${e.covered} → ${s.covered}</strong> · ${s.gaps} ${n("open","空缺")} · ${s.conflicts} ${n("conflicts","冲突")}</div>
+      <p class="muted">${i.exact?n("Exhaustive search.","已穷举可行组合。"):n("Bounded search. A better plan may exist.","已限制搜索范围，可能存在更好方案。")}
+        ${n("Your board stays as it is until you apply.","应用前排班表保持不变。")}</p>
+      <div class="row">${$("apply",a.apply,"check","primary grow","",r.length?"":"disabled")}${$("cancel",a.cancel)}</div>
+      ${r.length?'<p class="small muted">'+n("Pinning keeps the current seat, changes the board immediately and tries again. Undo reverses the pin.","锁定会立即保留当前分配并重新计算。可撤销锁定。")+"</p>":""}
+      <div class="changes" tabindex="0" role="region" aria-label="${n("Proposed changes","拟议变更")}">
+        ${yt(t,s)}
+        ${r.length?`<div class="pair headings"><span>${n("Current","当前")}</span><span></span><span>${n("Proposed","方案")}</span></div>`:""}
+        ${r.map(o=>{let l=e.slots[o],u=s.slots[o].person;return`<article><strong>${v(l.shift.role)} · #${l.index+1}</strong>
+            <div class="small muted">${v(l.shift.venue)} · ${A(l.shift)}</div>
+            <div class="pair"><span>${v(C(t,l.person))}</span>${S("arrow")}<b>${v(C(t,u))}</b></div>
+            <div class="small">${v(wt(t,e,s,o))}</div>
+            ${$("keep",n("Pin current & retry","锁定当前岗位并重算"),"lock","link",o)}</article>`}).join("")}
+      </div>
+    </div></aside>`}function kt(t,e){let s=k(),i=t.event,a=e.slots.map((o,l)=>l).filter(o=>ce(e,o)),r=e.slots.filter(o=>o.pinned).length;return`<aside class="desk" aria-label="${n("Repair desk","排班修复")}">${Ae}<div class="deskbody">
+    <div class="kicker row">${S("sprout")}${n("Repair desk","排班修复")}</div>
+    <h2>${a.length?n(a.length+" "+(a.length===1?"seat needs":"seats need")+" attention",a.length+" 个岗位待处理"):n(e.slots.length?"All seats covered":"Ready to plan",e.slots.length?"全部岗位已覆盖":"开始排班")}</h2>
+    <div class="stats">${e.gaps} ${n("open","空缺")} <i>·</i> ${e.conflicts} ${n("conflicting","冲突")} <i>·</i> ${r} ${n("pinned","锁定")}</div>
+    ${a.length?`<div class="issues">${a.slice(0,3).map(o=>{let l=e.slots[o];return`<button type="button" data-action="seat" data-value="${o}" class="issue">
+        ${S(l.pinned?"lock":l.person?"alert":"plus")}<span><strong>${v(C(i,l.person))}</strong> · ${v(l.shift.role)}
+        <small>${N(l.shift.start).slice(5)} · ${ee(l.shift)} · ${v(l.shift.venue)}</small>
+        ${l.person?'<small class="problem">'+v(W(e.issues[o][0],e))+"</small>":""}</span>${S("chevron")}</button>`}).join("")}${a.length>3?$("showIssues",n("Review all ","查看全部 ")+a.length,"","link"):""}</div>`:""}
+    ${t.request?`<p role="status">${n("Finding a plan…","正在计算方案…")}</p>${$("cancel",s.cancel,"","wide")}`:`
+      ${$("solve",s.preview,"arrow","primary wide reverse","repair",e.slots.length?"":"disabled")}
+      ${$("solve",s.build,"","wide ghost","build",e.slots.length?"":"disabled")}`}
+    <details><summary>${n("How plans work","方案如何生成")}</summary><p>${n("Repair fills seats first, then protects current assignments, balances minutes and considers preferred roles. Building ignores unlocked assignments. Both keep pins, including empty seats and conflicts.","修复优先填补空缺，再尽量保留原排班、平衡时长、考虑偏好。重新排班忽略未锁定的分配。两种方式都会保留已锁定的岗位，包括空缺和冲突。")}</p></details>
+  </div></aside>`}function Ge(t,e,s){let i=t.event,a=k(),r=P(i.shifts.map(p=>N(p.start))).sort(),o=P(i.shifts.map(p=>p.venue));r.includes(s.day)||(s.day=r[0]),o.includes(s.venue)||(s.venue="");let l=t.plan&&Y(t.plan.next),u=l||e,c=new Map,f=new Map;e.slots.forEach((p,g)=>{f.has(p.shift)||f.set(p.shift,[]),f.get(p.shift).push(g)});let h=i.shifts.filter(p=>(s.issues||N(p.start)===s.day)&&(!s.venue||p.venue===s.venue)&&(!s.issues||f.get(p).some(g=>ce(u,g))));h.sort((p,g)=>p.start.localeCompare(g.start)||p.end.localeCompare(g.end)||o.indexOf(p.venue)-o.indexOf(g.venue));for(let p of h){let g=A(p);c.has(g)||c.set(g,new Map);let w=c.get(g);w.has(p.venue)||w.set(p.venue,[]),w.get(p.venue).push(p)}let d=u.slots.length;return`<div class="layout">
+    <section id="board" aria-label="${a.board}">
+      <div class="filters">
+        <div class="days" role="group" aria-label="${n("Event days","活动日期")}">
+          ${r.map(p=>$("day",Ie(p),"","day",p,'aria-pressed="'+(!s.issues&&p===s.day)+'"')).join("")}
+        </div>
+        <div class="row">
+          <select id="venue" aria-label="${n("Venue","场地")}">${L("",n("All venues","所有场地"))}${o.map(p=>L(p,p,p===s.venue)).join("")}</select>
+          ${$("onlyIssues",n("Issues","待处理"),"alert","filter","",'aria-pressed="'+s.issues+'"')}
+        </div>
+      </div>
+      <div class="coverage">
+        <span><b>${u.covered} / ${d}</b> ${n("covered","已覆盖")}${l?n(" in plan","（方案）"):""}</span>
+        <div class="bar"><i style="width:${u.covered/(d||1)*100}%"></i><i style="width:${u.conflicts/(d||1)*100}%"></i></div>
+        <span>${i.people.length} ${n("volunteers","位志愿者")}</span>
+      </div>
+      ${c.size?"":`<div class="empty"><h2>${n("No matching shifts","没有匹配的班次")}</h2>${i.shifts.length?$("reset",n("Clear filters","清除筛选")):$("newShift",a.newShift,"plus")}</div>`}
+      ${[...c].map(([p,g])=>`<section class="block">
+        <h2>${S("time")}${s.issues?p:p.slice(13)} <span>${[...g.values()].flat().reduce((w,E)=>w+E.seats.length,0)} ${n("seats","个岗位")}</span></h2>
+        ${[...g].map(([w,E])=>{let U=o.indexOf(w)%4;return`<div class="venue">
+            <h3><span class="venue-icon tone${U}">${S(["room","flag","water","tree"][U])}</span>${v(w)}</h3>
+            <div class="roles">${E.map(Q=>`<div class="role">
+              ${$("shift",Q.role,"edit","role-name",Q.id,'title="'+v(a.shift)+'"')}
+              <div class="seats">${f.get(Q).map(j=>bt(i,e,j,l)).join("")}</div></div>`).join("")}</div></div>`}).join("")}</section>`).join("")}
+    </section>
+    ${l?Mt(i,e,l,t.plan.result):kt(t,e)}
+  </div>`}function Ke(t,e,s){let i=k();return`<section class="people"><div class="row between wrap">
+    <div class="row wrap people-filters"><label class="search">${S("search")}<input type="search" id="search" autocomplete="off" placeholder="${n("Search name, role or ID","搜索姓名、岗位或编号")}" aria-label="${n("Search volunteers","搜索志愿者")}" value="${v(s.query)}"></label>
+    <select id="skill" aria-label="${n("Skill","技能")}">${L("",n("All skills","全部技能"))}${P(t.people.flatMap(a=>a.skills)).map(a=>L(a,a,a===s.skill)).join("")}</select></div>
+    ${$("newPerson",i.newPerson,"plus","primary")}</div>
+    <div id="results">${we(t,e,s)}</div></section>`}function we(t,e,s){let i=k(),a=t.people.filter(r=>(!s.skill||r.skills.includes(s.skill))&&[r.id,r.name,...r.skills].join(" ").toLowerCase().includes(s.query.trim().toLowerCase()));return`<p class="muted" role="status">${a.length} / ${t.people.length} ${n("volunteers","位志愿者")}</p>
+    <div class="cards">${a.map(r=>{let{tasks:o,minutes:l}=e.people.get(r.id),u=o.filter(c=>e.issues[c].length);return`<article class="card">
+        <div class="row">${be(r.name)}<h2 class="grow">${v(C(t,r.id))}</h2>${V("person",i.person+" · "+r.name,"edit",r.id)}</div>
+        <p>${r.skills.map(c=>(r.preferred.includes(c)?"★ ":"")+v(c)).join(" · ")||n("No skills","未设置技能")}</p>
+        <div class="row between"><strong>${R(l)} / ${R(r.limitMinutes)}</strong><span class="muted">${r.absent.length?n("Absences ","缺席 ")+r.absent.length:""}</span></div>
+        <details><summary>${o.length} ${n("assigned","个班次")}${u.length?" · "+u.length+n(" conflicts"," 个冲突"):""}</summary>
+          ${[...o].sort((c,f)=>e.slots[c].start-e.slots[f].start).map(c=>{let f=e.slots[c].shift;return $("seat",A(f)+" · "+f.role+" · "+f.venue,e.issues[c].length?"alert":"","link item",c)}).join("")}
+          <p class="muted">${n("Available","可用时段")} · ${r.available.map(A).join(" / ")||"—"}</p>
+          ${r.absent.map(c=>'<p class="problem">'+n("Away","缺席")+" · "+A(c)+"</p>").join("")}
+        </details>
+        <div class="row wrap bottom">${$("handout",i.print,"print","compact",r.id,o.length?"":"disabled")}${$("ics",i.calendar,"download","compact",r.id,o.length?"":"disabled")}</div>
+      </article>`}).join("")}</div>`}function de(t,e,s){let i=e.people.get(s);return`<div class="handout"><div class="row brand">${oe}RosterFern</div>
+    <p>${v(t.title)} · ${J(t.offsetMinutes)}</p><h1>${v(C(t,s))}</h1>
+    <p>${R(i.minutes)} · ${n("Allow between venues","跨场地预留")} ${R(t.travelMinutes)}</p>
+    ${[...i.tasks].sort((a,r)=>e.slots[a].start-e.slots[r].start).map(a=>{let r=e.slots[a].shift;return`<section><strong>${A(r)}</strong><div>${v(r.role)} · ${v(r.venue)}</div>
+        ${e.issues[a].length?"<b>"+n("Please confirm with the coordinator","请向协调员确认")+"</b>":""}</section>`}).join("")}</div>`}var Xe=t=>Array.isArray(t)?t.map(e=>typeof e=="string"?e:A(e)).join(" / ")||"—":t??"—";function St({before:t,after:e,action:s}){let i=[];function a(o,l,u){l!==u&&i.push([o,l,u])}let r={title:n("Event","活动"),offsetMinutes:n("UTC offset (min)","UTC 偏移（分钟）"),travelMinutes:n("Travel (min)","转场（分钟）"),name:n("Name","姓名"),skills:n("Skills","技能"),preferred:n("Preferred","偏好"),limitMinutes:n("Limit (min)","上限（分钟）"),available:n("Available","可用时段"),absent:n("Away","缺席"),venue:n("Venue","场地"),role:n("Role","岗位"),start:n("Start","开始"),end:n("End","结束")};for(let o of["title","offsetMinutes","travelMinutes"])a(r[o],t[o],e[o]);for(let o of["people","shifts"]){let l=new Map(t[o].map(c=>[c.id,c])),u=new Map(e[o].map(c=>[c.id,c]));for(let c of P([...l.keys(),...u.keys()])){let f=l.get(c),h=u.get(c),d=h??f,p=(o==="people"?d.name:d.role+" · "+d.venue+" · "+A(d))+" ("+c+")";for(let g of Object.keys(d))r[g]&&a(p+" · "+r[g],Xe(f?.[g]),Xe(h?.[g]));if(o==="shifts"){let g=(w,E)=>E?C(w,E.person)+(E.pinned?n(" [pinned]"," [锁定]"):"")+(E.person?" ("+E.person+")":""):"—";for(let w=0;w<Math.max(f?.seats.length||0,h?.seats.length||0);w++)a(p+" #"+(w+1),g(t,f?.seats[w]),g(e,h?.seats[w]))}}}return i.length?i:[[k()[s],n("Previous order","原顺序"),n("New order","新顺序")]]}function et(t){return`<section class="history"><h2>${k().history}</h2>
+    <p class="muted">${n("Up to 40 edits in this tab. Export saves the current event only.","本标签页保留最近 40 次操作。导出仅保存当前活动。")}</p>
+    ${t.past.length?"":'<div class="empty">'+n("No edits yet.","还没有变更。")+"</div>"}
+    ${[...t.past].reverse().map((e,s)=>`<details data-history="${s}" ${s?"":"open"}>
+      <summary>${k()[e.action]} · ${v(e.after.title)}</summary>
+      <div>${s?"":ye(e)}</div></details>`).join("")}</section>`}function ye(t){return St(t).map(([e,s,i])=>`<div class="logrow"><strong>${v(e)}</strong><span>${v(s)}</span>${S("arrow")}<b>${v(i)}</b></div>`).join("")}var B=(t,e,s,i="",a="text")=>`<label>${t}<input name="${e}" type="${a}" value="${v(s)}" ${i}></label>`,pe=(t,e,s,i,a)=>B(t,e,s,`min="${i}" max="${a}" required`,"number"),Me=(t,e="")=>`<div class="range">
+  ${B(n("Starts","开始"),e+"start",t.start,"required","datetime-local")}
+  ${B(n("Ends","结束"),e+"end",t.end,"required","datetime-local")}
+  ${e?V("removeRange",n("Remove interval","移除时段"),"close"):""}</div>`,ke=(t,e={start:"",end:""})=>Me(e,t);function tt(t,e,s){return`<fieldset><legend>${s}</legend><div id="${e}">${t[e].map(i=>ke(e,i)).join("")}</div>
+    ${$("addRange",n("Add interval","添加时段"),"plus","compact",e)}</fieldset>`}var I=t=>'<p class="muted small">'+t+"</p>",te=(t=k().save,e="")=>`<footer class="row wrap">${e?$(e,k()[e],"","danger"):""}
+    <span class="grow"></span>${$("close",k().cancel)}<button type="submit" class="primary">${t}</button></footer>`,xt=(t,e)=>`<label>${n("Volunteer","志愿者")}<select required name="person">
+  ${L("",n("Choose a volunteer","选择志愿者"))}${t.people.map(s=>L(s.id,C(t,s.id),s.id===e)).join("")}</select></label>`;function st(t,e,s,i){let a=k(),r=s.shifts[0]?.start??"",o=s.shifts[0]?.end??"",l=n("All times are fixed at ","所有时间固定使用 ")+J(s.offsetMinutes),u=I(l);switch(t){case"settings":return B(n("Event name","活动名称"),"title",s.title,'maxlength="80" required')+pe(n("Fixed UTC offset in minutes (−720 to 840)","固定 UTC 偏移分钟数（−720 至 840）"),"offsetMinutes",s.offsetMinutes,-720,840)+I(n("For example, +08:00 is 480. Changing this keeps wall times and changes calendar instants. No automatic daylight saving adjustment.","例如 +08:00 填 480。修改后当地钟表时间保持不变，日历导出的绝对时刻会改变。不自动调整夏令时。"))+pe(n("Travel between different venues (minutes)","不同场地之间的转场时间（分钟）"),"travelMinutes",s.travelMinutes,0,240)+te();case"absence":return xt(s,e)+u+Me({start:r,end:o})+I(n("Existing assignments stay visible. Preview a repair to find cover. Remove absences in People → Edit volunteer.","原排班会继续显示。预览修复可寻找替补。在志愿者页面编辑个人信息可移除缺席时段。"))+te();case"newPerson":case"person":{let c=s.people.find(f=>f.id===e)??{name:"",skills:[],preferred:[],limitMinutes:480,available:r?[{start:r,end:o}]:[],absent:[]};return B(n("Display name","显示名称"),"name",c.name,'required maxlength="80"')+B(n("Skills · role names separated by |","技能 · 岗位名之间用 | 分隔"),"skills",c.skills.join(" | "),'placeholder="Welcome | Sound"')+B(n("Preferred roles · subset of skills","偏好岗位 · 从已有技能中选取"),"preferred",c.preferred.join(" | "))+pe(n("Total time limit (minutes)","总时长上限（分钟）"),"limitMinutes",c.limitMinutes,0,43200)+u+I(n("No availability means no assignments. Overlapping or touching windows combine. Absences take priority.","没有可用时段就不能排班。相接或重叠的时段会合并计算，缺席时段优先。"))+tt(c,"available",n("Availability","可用时段"))+tt(c,"absent",n("Absences","缺席时段"))+te(a.save,c.id?"removePerson":"")}case"newShift":case"shift":{let c=s.shifts.find(f=>f.id===e)??{venue:"",role:"",seats:[{}],start:r,end:o};return B(n("Venue","场地"),"venue",c.venue,'required maxlength="80" list="venues"')+B(n("Required role · exact skill name","所需岗位 · 须与技能名完全一致"),"role",c.role,'required maxlength="40" list="roles"')+pe(n("Seats needed (1–20)","所需人数（1–20）"),"count",c.seats.length,1,20)+u+Me(c)+I(n("Changing the role or time keeps all assignments and flags conflicts. Only trailing empty, unpinned seats can be removed.","修改岗位或时间会保留分配并标出冲突。仅可减少末尾未锁定的空缺。"))+te(a.save,c.id?"removeShift":"")}case"seat":{let c=Number(e),f=i.slots[c],h=s.people.map(d=>({p:d,reasons:i.reasons(c,d.id)})).sort((d,p)=>+!!d.reasons.length-+!!p.reasons.length||d.reasons.length-p.reasons.length);return`<h3>${v(f.shift.role)} · #${f.index+1} · ${v(f.shift.venue)}</h3><p>${A(f.shift)} · ${J(s.offsetMinutes)}</p>
+        ${f.person&&i.issues[c].length?'<p class="notice">'+i.issues[c].map(d=>v(W(d,i))).join(" · ")+"</p>":""}
+        <label class="row pin"><input type="checkbox" name="pinned" ${f.pinned?"checked":""}> ${S("lock")}${n("Pin this seat, even if open","锁定此岗位，包括空缺状态")}</label>
+        <fieldset id="choices" ${f.pinned?"disabled":""}><legend>${n("Choose cover","选择人选")}</legend>
+        <label class="candidate"><input type="radio" name="assignee" value="" ${f.person?"":"checked"}>${n("Leave open","保留空缺")}</label>
+        ${h.map(({p:d,reasons:p})=>{let g=d.id===f.person,w=i.people.get(d.id).minutes+(g?0:f.duration);return`<label class="candidate"><input type="radio" name="assignee" value="${v(d.id)}" ${g?"checked":p.length?"disabled":""}>
+            <span>${v(C(s,d.id))} ${g?n("(current)","（当前）"):""}
+            <small class="${p.length?"problem":"muted"}">${p.length?p.map(E=>v(W(E,i))).join(" · "):R(w)+" / "+R(d.limitMinutes)+(d.preferred.includes(f.shift.role)?n(" · preferred"," · 偏好岗位"):"")}</small></span></label>`}).join("")||I(n("Add volunteers in People.","请先在志愿者页面添加人选。"))}</fieldset>
+        ${I(n("To replace a pinned assignment, unlock and save it first.","如需替换已锁定的人选，请先解锁并保存。"))}
+        ${te()}`}}}function Se(t,e,s,i,a){let r=new FormData(a),o=structuredClone(s),l=d=>String(r.get(d)??"").trim(),u=d=>Number(l(d)),c=()=>({start:l("start"),end:l("end")}),f=d=>l(d)?l(d).split("|").map(p=>p.trim()):[],h=d=>r.getAll(d+"start").map((p,g)=>({start:p,end:r.getAll(d+"end")[g]}));switch(t){case"settings":Object.assign(o,{title:l("title"),offsetMinutes:u("offsetMinutes"),travelMinutes:u("travelMinutes")});break;case"absence":o.people.find(d=>d.id===l("person")).absent.push(c());break;case"newPerson":case"person":{let d={id:e||ve(o.people,"v"),name:l("name"),limitMinutes:u("limitMinutes"),skills:f("skills"),preferred:f("preferred"),available:h("available"),absent:h("absent")};e?Object.assign(o.people.find(p=>p.id===e),d):o.people.push(d);break}case"newShift":case"shift":{let d=o.shifts.find(g=>g.id===e)??{id:ve(o.shifts,"s"),seats:[]},p=u("count");m(p>=1&&p<=20&&Number.isInteger(p),"seats","count"),m(!d.seats.slice(p).some(g=>g.pinned||g.person),"seats","busy"),d.seats=Array.from({length:p},(g,w)=>d.seats[w]??{person:null,pinned:!1}),Object.assign(d,c(),{venue:l("venue"),role:l("role")}),e||o.shifts.push(d);break}case"removePerson":m(!i.people.get(e).tasks.length,"person","linked"),o.people=o.people.filter(d=>d.id!==e);break;case"removeShift":m(!o.shifts.find(d=>d.id===e).seats.some(d=>d.pinned),"shift","busy"),o.shifts=o.shifts.filter(d=>d.id!==e);break;case"seat":{let d=Number(e),p=i.slots[d],g=o.shifts.find(E=>E.id===p.shift.id).seats[p.index],w=a.querySelector('[name="assignee"]:checked').value||null;m(w===p.person||!p.pinned&&(!w||!i.reasons(d,w).length),"seat","busy"),g.person=w,g.pinned=r.has("pinned");break}}return q(o)}function nt(t){let e=k();return`<h3>${n("Save this event","保存本次活动")}</h3>
+    <p>${v(t.title)} · ${t.people.length} ${n("volunteers","位志愿者")} · ${t.shifts.length} ${n("shifts","个班次")}</p>
+    <div class="row wrap">${$("json",n("Save JSON","保存 JSON"),"download","primary")}${$("csv",n("Save CSV","保存 CSV"),"download")}</div>
+    <p id="download-status" role="status"></p>
+    ${I(n("Both include availability and absences. Share individual shifts from People. Only language is saved by the app. Save a file before closing.","两种格式均包含可用时段与缺席信息。请在志愿者页面分享个人班次。应用只记住语言，关闭前请保存文件。"))}
+    <hr><h3>${n("Open a file","打开文件")}</h3>
+    <label>${n("RosterFern JSON or CSV · 6 MB max","RosterFern JSON 或 CSV · 最大 6 MB")}<input id="import" type="file" accept=".csv,.json"></label>
+    ${I(n("We validate the file and ask before replacing this event. Times use a fixed offset.","校验文件后会请你确认是否替换本次活动。时间使用固定时区偏移。"))}
+    <hr><h3>${n("Start fresh or explore a sample","新建活动或体验示例")}</h3>
+    <div class="row wrap">${["blank","weekend","busy","gap"].map(s=>$("sample",e[s],s==="blank"?"plus":"","",s)).join("")}</div>
+    ${I(n("Synthetic examples use the current interface language. Switching language leaves your data unchanged.","示例使用当前界面语言生成。切换语言不会改变已有数据。"))}`}var x=t=>document.querySelector(t),Ct=x("#app"),se=x("#modal"),ne=x("#form"),b=new le(ge("weekend",z)),at=new WeakSet([b.event]),H="board",O=Y(b.event),G=()=>({day:"",venue:"",issues:!1,query:"",skill:""}),y=G(),M=null,Z=null,lt,it,ue=["settings","absence","newPerson","person","shift","newShift","seat"];function Ce(t){clearTimeout(it),x("#status").textContent=t,it=setTimeout(()=>x("#status").textContent="",4500)}function F(t){let e=b.event,s=k();document.documentElement.lang=z?"zh-CN":"en",document.title=e.title+" · RosterFern",O=Y(e);let i=P(e.shifts.flatMap(o=>[N(o.start),N(o.end)])).sort();y.skill&&!e.people.some(o=>o.skills.includes(y.skill))&&(y.skill="");let a=i.length?[i[0],...i.length>1?[i.at(-1)]:[]].join(" – "):n("No dates yet","暂无日期");Ct.innerHTML=`<header><div class="shell bar-top">
+    <div class="brand row">${oe}RosterFern</div>
+    <nav aria-label="${n("Workspace","工作区")}">${["board","people","history"].map(o=>$("page",s[o],o==="history"?"log":o,"nav",o,H===o?'aria-current="page"':"")).join("")}</nav>
+    <div class="row controls">
+      ${V("undo",s.undo,"undo","",b.past.length?"":"disabled")}${V("redo",s.redo,"redo","",b.future.length?"":"disabled")}
+      <span class="divider"></span>${$("language",n("中文","EN"),"","lang","",'lang="'+n("zh-CN","en")+'" aria-label="'+n("简体中文","EN · English")+'"')}
+      ${$("file",s.file,"file","files")}
+    </div>
+  </div></header>
+  <main class="shell">
+    ${H==="board"&&e.shifts.length?$("jump",n("Jump to repair controls","跳到排班修复"),"arrow","jump"):""}
+    <div class="event"><div class="grow">
+      <div class="meta row">${S("board")}${a} <i>·</i> ${J(e.offsetMinutes)}${at.has(e)?'<span class="sample">'+n("Sample","示例")+"</span>":""}</div>
+      <div class="row"><h1>${v(e.title)}</h1>${V("settings",s.settings,"edit")}</div></div>
+      <div class="row wrap actions">${$("absence",s.absence,"absent","","",e.people.length?"":"disabled")}
+        ${$("newShift",s.newShift,"plus","soft")}</div>
+    </div>
+    ${H==="board"?Ge(b,O,y):H==="people"?Ke(e,O,y):et(b)}
+    <div class="foot row between wrap"><span>${S("lock")} ${n("Local only · Save a file before closing","仅在本地运行 · 关闭前请保存文件")}</span>
+      <span>RosterFern 0.1.0 · ${e.travelMinutes} ${n("min between venues","分钟转场")}</span></div>
+  </main>
+  <datalist id="venues">${P(e.shifts.map(o=>o.venue)).map(o=>L(o,o)).join("")}</datalist>
+  <datalist id="roles">${P([...e.shifts.map(o=>o.role),...e.people.flatMap(o=>o.skills)]).map(o=>L(o,o)).join("")}</datalist>`;let r=x('.days [aria-pressed="true"]');if(r){let o=r.parentElement,l=r.getBoundingClientRect().right-o.getBoundingClientRect().right;l>0&&(o.scrollLeft=Math.ceil(l))}t&&x(t)?.focus({preventScroll:!0})}function Et(t){return t?.dataset.action?'[data-action="'+t.dataset.action+'"][data-value="'+CSS.escape(t.dataset.value)+'"]':null}function jt(t,e,s){let i=b.event,a=k();M={action:t,value:e,trigger:s,dirty:!1};let r=t==="file"?nt(i):st(t,e,i,O);(b.plan||b.request)&&ue.includes(t)&&(r='<p class="notice">'+n("Editing the current board. Saving dismisses the preview.","正在编辑当前排班。保存后将关闭预览。")+"</p>"+r),t==="handout"&&(r=de(i,O,e)+$("print",a.print,"print","primary")),b.plan&&(t==="file"||t==="handout")&&(r='<p class="notice">'+n("Exports use the current board. Apply the preview first to include its changes.","导出使用当前排班。如需包含预览中的调整，请先应用方案。")+"</p>"+r);let o=t==="handout"?a.print:a[t];ne.innerHTML=`<div class="row between modal-head"><h2 id="modal-title">${o}</h2>${V("close",a.close,"close")}</div>
+    <p id="error" role="alert"></p><div class="modal-body">${r}</div>`,se.showModal(),se.scrollTop=0}function Ee(){M.dirty&&!confirm(n("Discard your unsaved form edits?","放弃表单中尚未保存的修改？"))||(x("#paper").replaceChildren(),se.close(),M=null,ne.replaceChildren())}function je(t){x("#error").textContent=Ue(t),se.scrollTop=0}function ie(){Z?.terminate(),Z=null,clearTimeout(lt)}function xe(){ie(),b.cancel()}function ot(t){ie();let e=b.begin(t);H="board",y.issues=!1,y.venue="",F('[data-action="cancel"]');let s=()=>{b.request===e&&(xe(),F(),Ce(n("Plan stopped. Web Workers must be enabled. Your board is unchanged.","计算已停止。请启用 Web Worker。排班表保持不变。")))};try{let i=URL.createObjectURL(new Blob([`(()=>{var ne=e=>new Date(e*6e4).toISOString().slice(0,16);function v(e){if(typeof e!="string"||!/^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d$/.test(e))return NaN;let t=Date.parse(e+":00Z")/6e4;return Number.isFinite(t)&&ne(t)===e?t:NaN}function h(e,t,r="invalid"){if(!e)throw Object.assign(new Error(t+" · "+r),{field:t,why:r})}function T(e,t,r){h(e&&typeof e=="object"&&!Array.isArray(e),t);let s=r.split(" ");for(let u of s)h(Object.hasOwn(e,u),t+"."+u,"missing");for(let u of Object.keys(e))h(s.includes(u),t+"."+u,"unknown")}function C(e,t,r=80){h(typeof e=="string"&&e.trim()===e&&e.length&&e.length<=r&&!/[\\p{Cc}\\p{Cs}\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069\\ufeff]/u.test(e),t,"text")}function $(e,t,r,s){h(Number.isSafeInteger(e)&&e>=r&&e<=s,t,"range")}function I(e,t,r,s){h(Array.isArray(e)&&e.length>=r&&e.length<=s,t,"count")}function G(e,t,r){h(typeof e=="string"&&/^[A-Za-z][\\w-]{0,31}$/.test(e),t,"id"),h(!r.has(e),t,"duplicate"),r.add(e)}function H(e,t){C(e,t,40),h(!e.includes("|"),t,"role")}function J(e,t){let r=v(e.start),s=v(e.end);h(Number.isFinite(r)&&Number.isFinite(s)&&s>r,t,"interval")}function K(e){T(e,"$","version title offsetMinutes travelMinutes people shifts"),h(e.version===1,"version","version"),C(e.title,"title"),$(e.offsetMinutes,"offsetMinutes",-720,840),$(e.travelMinutes,"travelMinutes",0,240),I(e.people,"people",0,200),I(e.shifts,"shifts",0,600);let t=new Set,r=new Set;for(let[u,l]of e.people.entries()){let f="people["+u+"]";T(l,f,"id name limitMinutes skills preferred available absent"),G(l.id,f+".id",t),C(l.name,f+".name"),$(l.limitMinutes,f+".limitMinutes",0,43200);for(let c of["skills","preferred"]){let d=l[c];I(d,f+"."+c,0,32);for(let m of d)H(m,f+"."+c);h(new Set(d).size===d.length,f+"."+c,"duplicate")}h(l.preferred.every(c=>l.skills.includes(c)),f+".preferred","subset");for(let c of["available","absent"]){I(l[c],f+"."+c,0,32);for(let[d,m]of l[c].entries()){let b=f+"."+c+"["+d+"]";T(m,b,"start end"),J(m,b)}}}let s=0;for(let[u,l]of e.shifts.entries()){let f="shifts["+u+"]";T(l,f,"id venue role start end seats"),G(l.id,f+".id",r),C(l.venue,f+".venue"),H(l.role,f+".role"),J(l,f),h(v(l.end)-v(l.start)<=1440,f,"day"),I(l.seats,f+".seats",1,20),s+=l.seats.length;for(let[c,d]of l.seats.entries()){let m=f+".seats["+c+"]";T(d,m,"person pinned"),h(d.person===null||t.has(d.person),m+".person","reference"),h(typeof d.pinned=="boolean",m+".pinned")}}return h(s<=600,"seats","count"),e}function P(e){return e.shifts.flatMap(t=>t.seats.map((r,s)=>({shift:t,index:s,...r,start:v(t.start),end:v(t.end),duration:v(t.end)-v(t.start)})))}var Z=(e,t)=>e.start-t.start||e.end-t.end,V=(e,t)=>e.start<t.end&&t.start<e.end;function Q(e){let t=[];for(let r of e.map(s=>({start:v(s.start),end:v(s.end)})).sort(Z)){let s=t.at(-1);s&&s.end>=r.start?s.end=Math.max(s.end,r.end):t.push(r)}return t}function se(e){return{...e,available:Q(e.available),absent:Q(e.absent),skills:new Set(e.skills),preferred:new Set(e.preferred)}}function re(e,t){let r=[];e.skills.has(t.shift.role)||r.push({code:"skill"}),e.available.some(s=>s.start<=t.start&&t.end<=s.end)||r.push({code:"outside"});for(let s of e.absent)V(s,t)&&r.push({code:"away",range:s});return r}function R(e,t,r){return V(e,t)?"overlap":e.shift.venue!==t.shift.venue&&Math.max(t.start-e.end,e.start-t.end)<r?"travel":null}function oe(e,t){for(let r=0;r<e.length;r++)if(e[r]!==t[r])return e[r]-t[r];return 0}var D=(e,t)=>e.preferred.size&&!e.preferred.has(t.shift.role)?t.duration:0;function W(e,t="repair"){if(K(e),!["repair","build"].includes(t))throw new Error("Unknown mode");let r=t==="repair",s=P(e),u=e.people.map(se),l=new Map(u.map((n,o)=>[n.id,o])),f=s.map(n=>l.get(n.person)??-1),c=s.map(()=>-1),d=u.map(()=>new Set),m=u.map(()=>0),b=[s.length,r?f.filter(n=>n>=0).length:0,0,0];function g(n,o){let i=c[n],a=s[n];function M(y,p){y<0||(b[0]-=p,b[2]-=m[y]**2,m[y]+=p*a.duration,b[2]+=m[y]**2,b[3]+=p*D(u[y],a),p>0?d[y].add(n):d[y].delete(n))}M(i,-1),M(o,1),r&&(b[1]+=+(o!==f[n])-+(i!==f[n])),c[n]=o}let A=[];s.forEach((n,o)=>{n.pinned?g(o,f[o]):A.push(o)});function E(n,o){if(m[o]+s[n].duration>u[o].limitMinutes)return!1;for(let i of d[o])if(R(s[n],s[i],e.travelMinutes))return!1;return!0}let w=s.map(()=>[]),F=1;for(let n of A)u.forEach((o,i)=>{!re(o,s[n]).length&&E(n,i)&&w[n].push(i)}),F=Math.min(250001,F*(w[n].length+1));A.sort((n,o)=>w[n].length-w[o].length||Z(s[n],s[o])||n-o);function q(n,o,i){return r&&+(i===f[n])-+(o===f[n])||m[o]-m[i]||D(u[o],s[n])-D(u[i],s[n])||o-i}function B(n,o){if(o)for(let i of n)w[i].includes(f[i])&&E(i,f[i])&&g(i,f[i]);for(let i of n)if(c[i]<0){let a=-1;for(let M of w[i])(a<0||q(i,M,a)<0)&&E(i,M)&&(a=M);a>=0&&g(i,a)}}let _=[...c],X=[...b],S=0;function j(){oe(b,X)<0&&(_=[...c],X=[...b])}function z(n){for(let o of A)c[o]!==n[o]&&g(o,n[o])}let L=[...c];B(A,r),j();let O=A.filter(n=>w[n].length),U=F<=25e4;if(U){let n=function(o){if(S++,b[0]-(O.length-o)>X[0])return;if(o===O.length)return j();let i=O[o];for(let a of w[i])E(i,a)&&(g(i,a),n(o+1),g(i,-1));n(o+1)};z(L),n(0)}else{let i=function(a,M,y){o.add(a);let p=[...w[a]].sort((x,N)=>q(a,x,N));for(let x of p){if(++S>y)break;let N=[];for(let k of d[x])R(s[a],s[k],e.travelMinutes)&&N.push(k);if(N.length>1)continue;let Y=m[x]+s[a].duration-u[x].limitMinutes;if(!N.length&&Y<=0){g(a,x),j(),g(a,-1);continue}if(M>=5)continue;let ee=N.length?N:[...d[x]].sort((k,te)=>k-te);for(let k of ee){if(++S>y)break;o.has(k)||s[k].pinned||s[k].duration<Y||(g(k,-1),g(a,x),i(k,M+1,y),g(a,-1),g(k,x))}}o.delete(a)};z(L),B([...A].sort((a,M)=>Z(s[a],s[M])||a-M),!1),j(),z(_);let n=8e4,o=new Set;for(let a=0;a<2&&S<n;a++){let M=O.filter(p=>c[p]<0),y=Math.max(1,Math.floor((n-S)/Math.max(1,M.length)));for(let p of M){if(S>=n)break;i(p,0,Math.min(n,S+y)),z(_)}for(let p of O)if(c[p]>=0){g(p,-1);for(let x of w[p])E(p,x)&&(g(p,x),j(),g(p,-1));g(p,_[p])}}}return{ids:_.map(n=>u[n]?.id??null),score:X,exact:U,steps:S,mode:t}}self.onmessage=({data:e})=>{try{self.postMessage(W(e.event,e.mode))}catch{self.postMessage({error:!0})}};})();
+`],{type:"text/javascript"}));try{Z=new Worker(i)}finally{URL.revokeObjectURL(i)}Z.onmessage=({data:a})=>{if(b.request===e){if(a.error)return s();try{b.receive(e,a)}catch{return s()}ie(),F(),x("#preview-title")?.focus()}},Z.onerror=s,lt=setTimeout(s,15e3),Z.postMessage(e)}catch{s()}}function Ne(t,e){let s=M?.trigger,i=M?.value;ie(),b.commit(t,e),M&&(M.dirty=!1,Ee()),e==="load"&&(H="board",y=G()),e==="newPerson"&&(H="people",y=G()),(e==="newShift"||e==="shift")&&(H="board",y=G(),y.day=N(e==="newShift"?t.shifts.at(-1).start:t.shifts.find(a=>a.id===i).start)),F(s),Ce(k()[e]+" · "+n("Done","已完成"))}function rt(t,e,s){let i=URL.createObjectURL(new Blob([e],{type:s+";charset=utf-8"})),a=document.createElement("a");a.download=t,a.href=i,a.click(),setTimeout(()=>URL.revokeObjectURL(i),3e4)}function ct(t){let e=t.people.length,s=t.shifts.length;confirm(n("Replace the current event with “"+t.title+"” ("+e+" volunteers, "+s+" shifts)? You can undo in this tab.","用“"+t.title+"”（"+e+" 位志愿者，"+s+" 个班次）替换当前活动？可在本标签页撤销。"))&&Ne(t,"load")}async function Nt(t){let e=t.files[0],s=M;if(!e)return;t.value="";let i=s.read=(s.read??0)+1;try{m(e.size<=6e6,"file","size");let a=new TextDecoder("utf-8",{fatal:!0}).decode(await e.arrayBuffer());if(M!==s||s.read!==i)return;m(/\.(json|csv)$/i.test(e.name),"file","syntax");let r=/\.csv$/i.test(e.name)?_e(a):We(a);x("#error").textContent="",ct(r)}catch(a){M===s&&s.read===i&&je(a)}}function At(t){let{action:e,value:s}=t.dataset,i=b.event,a=Et(t),r=k();if(ue.includes(e)||e==="file"||e==="handout")return jt(e,s,a);switch(e){case"jump":(document.getElementById("preview-title")||x('.desk [data-action="solve"]')||x('.desk [data-action="cancel"]'))?.focus();return;case"language":Pe();break;case"page":b.request&&xe(),H=s;break;case"undo":case"redo":ie(),b[e](),y=G();break;case"day":y.day=s,y.issues=!1;break;case"reset":y=G();break;case"showIssues":y.venue="",y.issues=!0;break;case"onlyIssues":y.issues=!y.issues;break;case"solve":return ot(s);case"cancel":xe(),F('[data-action="solve"]');return;case"keep":{let o=structuredClone(i),l=O.slots[Number(s)],u=b.plan.result.mode;return o.shifts.find(c=>c.id===l.shift.id).seats[l.index].pinned=!0,b.commit(o,"seat"),ot(u)}case"apply":b.apply(b.plan),y.issues=!1,Ce(n("Plan applied. View Changes for the full record.","方案已应用。完整记录见变更记录。")),F('[data-action="undo"]');return;case"addRange":x("#"+s).insertAdjacentHTML("beforeend",ke(s)),x("#"+s).lastElementChild.querySelector("input").focus(),M.dirty=!0;return;case"removeRange":t.closest(".range").remove(),M.dirty=!0;return;case"removeShift":case"removePerson":{let o=Se(e,M.value,i,O,ne);confirm(r[e]+n(" and discard any edits in this form? This removes the item and its assignments.","并放弃当前表单修改？该项目及其分配会一并移除。"))&&Ne(o,e);return}case"json":case"csv":rt("rosterfern."+e,e==="json"?JSON.stringify(i,null,2)+`
+`:Ye(i),e==="json"?"application/json":"text/csv"),b.saved=i,x("#download-status").textContent=n("Download requested. Check the file before closing.","已请求下载，关闭前请检查文件。");return;case"sample":{let o=ge(s,z);return s!=="blank"&&at.add(o),ct(o)}case"ics":return O.people.get(s).tasks.some(o=>O.issues[o].length)&&!confirm(n("Some shifts conflict. Include them in this calendar?","部分班次有冲突。仍要将它们加入日历吗？"))?void 0:rt("rosterfern-"+s+".ics",Ze(i,s),"text/calendar");case"print":x("#paper").innerHTML=de(i,O,M.value),window.print();return;case"close":return Ee();default:return}F(a)}document.addEventListener("click",t=>{let e=t.target.closest("button[data-action]");if(e)try{At(e)}catch(s){if(M)je(s);else throw s}});document.addEventListener("change",t=>{let e=t.target;if(e.id==="import")return Nt(e);["venue","skill"].includes(e.id)&&(y[e.id]=e.value,F("#"+e.id))});document.addEventListener("input",t=>{t.target.id==="search"&&(y.query=t.target.value,x("#results").innerHTML=we(b.event,O,y)),M&&ue.includes(M.action)&&(M.dirty=!0)});document.addEventListener("toggle",t=>{let e=t.target;e.open&&e.hasAttribute("data-history")&&!e.lastElementChild.childElementCount&&(e.lastElementChild.innerHTML=ye(b.past.at(-1-Number(e.dataset.history))))},!0);se.addEventListener("cancel",t=>{t.preventDefault(),Ee()});ne.addEventListener("submit",t=>{t.preventDefault();let{action:e,value:s}=M;if(ue.includes(e))try{Ne(Se(e,s,b.event,O,ne),e)}catch(i){je(i)}});window.addEventListener("beforeprint",()=>{M?.action==="handout"&&(x("#paper").innerHTML=de(b.event,O,M.value))});window.addEventListener("afterprint",()=>x("#paper").replaceChildren());window.addEventListener("beforeunload",t=>{(b.dirty||M?.dirty)&&(t.preventDefault(),t.returnValue=!0)});F();})();
+</script>
+</body>
+</html>
