@@ -1,0 +1,21 @@
+{
+  "name": "rosterfern",
+  "version": "0.1.0",
+  "description": "Offline, explainable shift repair for community events",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test tests/*.test.js",
+    "browser": "node tests/browser.js",
+    "check": "npm run build && npm test && npm run browser",
+    "pack:offline": "npm run build && python3 scripts/package.py"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1"
+  }
+}
